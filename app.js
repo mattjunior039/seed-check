@@ -39,7 +39,7 @@ const shown = (g) => (replay ? replay[g].slice(0, replay.n) : own[g]);
 // Five seed chambers with two places each; `seeds` of the ten places are filled.
 function appleSvg(seeds) {
   const filled = Math.max(0, Math.min(10, Math.round(seeds)));
-  let parts = '<circle cx="60" cy="60" r="54" fill="#f6ecc9" stroke="#b5382a" stroke-width="7"/>';
+  let parts = '<circle cx="60" cy="60" r="54" fill="#f6ecc9" stroke="#d3302f" stroke-width="7"/>';
   let place = 0;
   for (let i = 0; i < 5; i++) {
     const angle = -90 + i * 72;
@@ -102,13 +102,11 @@ function renderCounts() {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = n;
+      b.innerHTML = `${appleSvg(n)}<b>${n}</b>`; // n is a checked number
       if (replay) {
         b.disabled = true;
+        b.setAttribute('aria-label', `${n} seeds`);
       } else {
-        const x = document.createElement('span');
-        x.textContent = '×';
-        b.append(x);
         b.setAttribute('aria-label', `Remove ${NAMES[group]} apple with ${n} seeds`);
         b.addEventListener('click', () => { own[group].splice(i, 1); save(); render(); });
       }
@@ -202,7 +200,7 @@ function setUpReplay(oys) {
     slider.max = String(n); slider.value = String(n);
     $('replay-n-out').textContent = n;
     render();
-    $('verdict').scrollIntoView();
+    $('verdict').scrollIntoView({ block: 'nearest' });
   });
   $('replay-n').addEventListener('input', (e) => {
     if (!replay) return;
@@ -213,57 +211,78 @@ function setUpReplay(oys) {
   $('replay-clear').addEventListener('click', () => { replay = null; render(); });
 }
 
-const timesInTen = (share) => `about ${Math.round(share * 10)} times in 10`;
+// Short names for the chart; the full questions are in evidence.js and the README.
+const SHORT = {
+  seeds_auc: 'Seed count',
+  open_auc: 'Seed count of one apple, untouched against hand-pollinated',
+  shape_auc: 'Shape grade',
+  width_auc: 'Width',
+  weight_auc: 'Weight',
+  orchard_years: 'orchards and years where unpollinated apples had fewer seeds',
+  countries: 'studies where untouched apples had fewer seeds than hand-pollinated ones',
+  quick_check: 'A seed count alone, with no hand-pollinated group. Needed −0.5 or stronger.',
+  harvest: 'studies with fewer apples at harvest when flowers were left to insects. Needed 70%.',
+  young_fruit: 'studies with fewer young fruit when flowers were left to insects. Needed 70%.',
+};
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function bar(name, value, share, state, sub) {
+  const row = el('div', `bar ${state}`);
+  const track = el('span', 'track');
+  const fill = el('span', 'fill');
+  fill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`;
+  track.append(fill);
+  row.append(el('span', 'name', name), el('span', 'val', value), track);
+  if (sub) row.append(el('span', 'sub', sub));
+  return row;
+}
 
 function renderEvidence(rows400, rows314, oys) {
-  const body = $('evidence-rows');
-  body.replaceChildren();
+  const bars = $('auc-bars'), tiles = $('count-tiles');
+  bars.replaceChildren(); tiles.replaceChildren();
   for (const r of evidence(rows400, rows314)) {
-    const tr = document.createElement('tr');
-    const value = typeof r.value === 'number' ? r.value.toFixed(2).replace('-', '−') : r.value;
-    const tag = r.passes === null ? ['info', 'Count'] : r.passes ? ['pass', 'Passes'] : ['fail', 'Fails'];
-    const cells = [[r.question], [r.passMark], [value, 'num']];
-    for (const [text, cls] of cells) {
-      const td = document.createElement('td');
-      td.textContent = text;
-      if (cls) td.className = cls;
-      tr.append(td);
+    const state = r.passes === null ? '' : r.passes ? 'pass' : 'fail';
+    const word = r.passes === null ? '' : r.passes ? 'Passes' : 'Fails';
+    if (r.id.endsWith('_auc')) {
+      bars.append(bar(SHORT[r.id], `${r.value.toFixed(2)} ${word.toLowerCase()}`, (r.value - 0.5) / 0.5, state));
+    } else {
+      const value = typeof r.value === 'number' ? r.value.toFixed(2).replace('-', '−') : r.value;
+      const tile = el('div', `tile ${state}`);
+      tile.append(el('b', '', value), el('span', '', SHORT[r.id]));
+      if (word) tile.append(el('em', '', word));
+      tiles.append(tile);
     }
-    const td = document.createElement('td');
-    const span = document.createElement('span');
-    span.className = `tag ${tag[0]}`;
-    span.textContent = tag[1];
-    td.append(span);
-    tr.append(td);
-    body.append(tr);
   }
+  const scale = el('div', 'scale');
+  scale.append(el('span', '', '0.5 coin flip'), el('span', '', '0.70 pass mark'), el('span', '', '1 perfect'));
+  bars.append(scale);
 
-  const dbody = $('detection-rows');
-  dbody.replaceChildren();
+  const dbars = $('detect-bars');
+  dbars.replaceChildren();
   const rates = {};
   for (const n of [5, 10, 15]) {
     const d = rates[n] = detection(oys, n, makeRng(1));
-    const tr = document.createElement('tr');
-    for (const text of [String(n), `${Math.round(d.detect * 100)}%`, `${d.orchards} of 25`, `${Math.round(d.falseAlarm * 100)}%`]) {
-      const td = document.createElement('td');
-      td.textContent = text;
-      td.className = 'num';
-      tr.append(td);
-    }
-    dbody.append(tr);
+    const sub = d.orchards < 25 ? `Weak: only ${d.orchards} of 25 orchards have this many apples.` : '';
+    dbars.append(bar(`${n} apples per group`, `${Math.round(d.detect * 100)}%`, d.detect, n === 15 ? 'pass' : '', sub));
   }
   const w = wholeOrchards(oys);
   caughtText = `${w.caught} of ${w.real} real shortages`;
-  const fill = (name, text) => { for (const el of document.querySelectorAll(`[data-fill="${name}"]`)) el.textContent = text; };
+  const fill = (name, text) => { for (const e of document.querySelectorAll(`[data-fill="${name}"]`)) e.textContent = text; };
   fill('whole', caughtText);
   fill('whole-false', `${w.falseAlarms} of ${w.noGap}`);
-  fill('detect10', timesInTen(rates[10].detect));
+  const alarms = [5, 10, 15].map((n) => Math.round(rates[n].falseAlarm * 100));
+  fill('false-alarm', `about ${Math.max(...alarms)}% at every size`);
 }
 
 // ---------- start ----------
 load();
 buildEntry();
-$('hero-apples').innerHTML = appleSvg(8);
 $('step-apple').innerHTML = appleSvg(6);
 render();
 
@@ -274,7 +293,7 @@ loadData().then(([rows400, rows314]) => {
   renderVerdict();
 }, () => { // only a failed download lands here; a code error still shows in the console
   const message = 'The orchard data could not be loaded. Seed entry and the answer still work.';
-  $('evidence-rows').innerHTML = `<tr><td colspan="4">${message}</td></tr>`;
-  $('detection-rows').innerHTML = `<tr><td colspan="4">${message}</td></tr>`;
+  $('auc-bars').textContent = message;
+  $('detect-bars').textContent = '';
   $('replay-go').disabled = true;
 });

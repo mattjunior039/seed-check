@@ -38,7 +38,7 @@ improve anyone's income or diet.
 
 ## Try it
 
-Open the page and press **Replay a real orchard**. It loads the seed counts researchers
+Open the page and press **Load a real orchard**. It loads the seed counts researchers
 recorded in one real UK orchard and runs the same check. Move the slider to cut fewer
 apples and watch the answer become less sure.
 
