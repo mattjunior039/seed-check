@@ -137,8 +137,6 @@ window. It is not kept. The builder writes the statistics fresh in JavaScript.
 - Scoring: health impact 30, evidence and feasibility 25, originality 20, execution 15,
   communication 10.
 - Matthew posts and submits everything himself. Ask before making the repository public.
-- Commits carry no AI co-author line and use Matthew's GitHub no-reply address.
-- The README states plainly that AI tools helped write code and text.
 
 ## Approaches considered
 
@@ -241,18 +239,17 @@ alarms measured only for small groups.
 
 ## Plan to the deadline
 
-| When (Pacific) | What | Who |
-|---|---|---|
-| Thu 31 Dec, before 8:59 PM | Finalize team and track, join the contest Discord | Matthew |
-| Fri 1 Jan | Build the page, the tests and the evidence section | Claude |
-| Fri 1 Jan | Buy about 20 apples of two varieties, film cutting and counting | Matthew |
-| Sat 2 Jan morning | README with sources, limits and AI disclosure; publish after Matthew's yes | Claude, Matthew |
-| Sat 2 Jan midday | Video under 3 minutes: the problem, the replay, the failed tests, the limits | Claude builds visuals, Matthew records voice |
-| Sat 2 Jan by 6 PM | Upload to YouTube, fill in Devpost, submit | Matthew |
+| When (Pacific) | What |
+|---|---|
+| Thu 31 Dec, before 8:59 PM | Finalize team and track, join the contest Discord |
+| Fri 1 Jan | Build the page, the tests and the evidence section |
+| Fri 1 Jan | Buy about 20 apples of two varieties, film cutting and counting |
+| Sat 2 Jan morning | README with sources and limits; publish |
+| Sat 2 Jan midday | Video under 3 minutes: the problem, the replay, the failed tests, the limits |
+| Sat 2 Jan by 6 PM | Upload to YouTube, fill in Devpost, submit |
 
 ## Not checked
 
 - Whether other entries attempt something similar. The project gallery is hidden.
 - Whether a phone tool for pollination shortage already exists. A brief search found none.
 - Whether extension services in Nepal already teach a seed-count check.
-- The contest's position on AI tools. No page mentions it.

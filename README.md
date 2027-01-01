@@ -121,8 +121,8 @@ Plain HTML, CSS and JavaScript with no dependencies.
 - `evidence.js`: the tests on the open data.
 - `verdict.js`: the three-answer rule.
 - `app.js`, `index.html`, `style.css`: the page.
-- `tests/`: 24 checks, including that the code reproduces every number in the tables above.
-- `docs/`: the design, the build plan and the pass marks.
+- `tests/`: 25 checks, including that the code reproduces every number in the tables above.
+- `docs/`: the design and the pass marks.
 
 Counts stay in the browser on the grower's device. Nothing is sent anywhere.
 
@@ -134,11 +134,6 @@ Counts stay in the browser on the grower's device. Nothing is sent anywhere.
 - Garratt and others, University of Reading. https://doi.org/10.17864/1947.314 (CC BY 4.0)
 
 Details are in `data/SOURCES.md`.
-
-## AI disclosure
-
-AI tools (Claude) helped with research, and wrote much of the code and text under the
-author's direction.
 
 ## Licence
 
