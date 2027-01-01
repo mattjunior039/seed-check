@@ -7,8 +7,8 @@
 <meta name="description" content="Cut apples, count seeds, and find out whether your trees are getting enough pollination. Every claim is tested on open orchard data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=block">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600..700&display=block">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -21,208 +21,165 @@
 </svg>
 
 <header class="topbar">
-  <a class="mark" href="#check">Seed Check</a>
-  <nav class="tabs" aria-label="Sections">
-    <a href="#check">Check</a>
-    <a href="#how">How to</a>
-    <a href="#why">Why</a>
-    <a href="#evidence">Evidence</a>
-  </nav>
+  <a class="mark" href="#start">Seed Check</a>
+  <nav aria-label="Pages"><a href="#how">How to do it</a> <a href="#evidence">Does it work?</a></nav>
 </header>
 
 <main>
 
-<section id="check" class="view wrap">
-  <div id="hero" class="hero">
+<section id="start" class="screen split">
+  <div>
+    <h1 tabindex="-1">Are enough insects visiting your apple trees?</h1>
+    <p class="lead">You can find out by counting seeds.</p>
+    <p class="go"><a class="button" href="#seeds">Show me how</a> <a href="#insects">I have my counts</a></p>
+  </div>
+  <div class="one" data-apple="7"></div>
+</section>
+
+<section id="seeds" class="screen split">
+  <div>
+    <h2 tabindex="-1">Insects give an apple its seeds.</h2>
+    <p class="lead">They carry pollen from flower to flower. Fewer visits, fewer seeds. You can't tell from the outside.</p>
+    <p class="go"><a class="button" href="#compare">Next</a> <a href="#start">Back</a></p>
+    <p class="dots" aria-label="Step 2 of 4"><i></i><i class="on"></i><i></i><i></i></p>
+  </div>
+  <div class="pair">
+    <figure><div data-apple="9"></div><figcaption>Many visits</figcaption></figure>
+    <figure><div data-apple="2"></div><figcaption>Few visits</figcaption></figure>
+  </div>
+</section>
+
+<section id="compare" class="screen split">
+  <div>
+    <h2 tabindex="-1">So you compare two groups.</h2>
+    <p class="lead">Leave some flowers to the insects. Pollinate others by hand. At harvest, count the seeds in both.</p>
+    <p class="lead">In this real orchard, the insects' apples had <b>39% fewer seeds</b>. It is short of insects.</p>
+    <p class="go"><a class="button" href="#why">Next</a> <a href="#seeds">Back</a></p>
+    <p class="dots" aria-label="Step 3 of 4"><i></i><i></i><i class="on"></i><i></i></p>
+  </div>
+  <div class="pair">
+    <figure><div data-apple="3.7"></div><figcaption>Left to insects<b>3.7 seeds</b></figcaption></figure>
+    <figure><div data-apple="6"></div><figcaption>Pollinated by hand<b>6.0 seeds</b></figcaption></figure>
+  </div>
+</section>
+
+<section id="why" class="screen split">
+  <div>
+    <h2 tabindex="-1">Families depend on these insects.</h2>
+    <p class="lead">In ten villages in Jumla, Nepal, pollinating insects are behind 44% of farming income, and more than a fifth of the vitamin A, folate and vitamin E people eat.</p>
+    <p class="lead">Nobody can fix a shortage they can't see.</p>
+    <p class="go"><a class="button" href="#how">Try it in my orchard</a> <a href="#compare">Back</a></p>
+    <p class="dots" aria-label="Step 4 of 4"><i></i><i></i><i></i><i class="on"></i></p>
+    <p class="quiet">Source: <a href="https://doi.org/10.1038/s41586-026-10421-x">Timberlake and others, <i>Nature</i>, 2026</a></p>
+  </div>
+  <p class="big"><b>44%</b> of farming income</p>
+</section>
+
+<section id="how" class="screen">
+  <h2 tabindex="-1">How to do it</h2>
+  <div class="seasons">
     <div>
-      <h1><span>Cut an apple.</span> <span>Count the seeds.</span></h1>
-      <p class="lead">Find out whether your orchard is short of pollinating insects. All it takes is a knife, some thread and a phone.</p>
-      <p class="actions">
-        <button type="button" id="hero-replay" class="button">See a real orchard</button>
-        <button type="button" id="hero-own" class="button ghost">Enter my own counts</button>
-      </p>
+    <h3>In spring</h3>
+    <ol class="steps">
+      <li><svg viewBox="0 0 80 80" role="img" aria-label="A tree with threads of two colours"><circle cx="40" cy="30" r="24" class="leaf"/><rect x="36" y="50" width="8" height="24" class="trunk"/><circle cx="28" cy="24" r="5" class="red"/><circle cx="40" cy="38" r="5" class="red"/><circle cx="52" cy="22" r="5" class="blue"/><circle cx="48" cy="40" r="5" class="blue"/></svg><div><strong>Tie thread on flowers.</strong> One colour on 20 clusters, another colour on 20 more. Use 3 or more trees of one variety.</div></li>
+      <li><svg viewBox="0 0 80 80" role="img" aria-label="A brush touching a flower"><g class="petal"><circle cx="30" cy="34" r="9"/><circle cx="44" cy="30" r="9"/><circle cx="48" cy="44" r="9"/><circle cx="36" cy="52" r="9"/><circle cx="24" cy="46" r="9"/></g><circle cx="36" cy="42" r="6" class="pollen"/><path d="M46 38 L70 12" class="stick"/><circle cx="45" cy="39" r="4" class="pollen"/></svg><div><strong>Pollinate one colour by hand.</strong> Dab on pollen from a different apple variety. Leave the other colour to the insects.</div></li>
+      <li><svg viewBox="0 0 80 80" role="img" aria-label="A calendar showing two days later"><rect x="14" y="18" width="52" height="48" rx="6" class="paper"/><rect x="14" y="18" width="52" height="12" rx="6" class="red"/><text x="40" y="56" text-anchor="middle" class="svg-text">+2</text></svg><div><strong>Do it again two days later.</strong> Flowers open on different days.</div></li>
+    </ol>
     </div>
-    <div id="hero-apple" class="hero-apple" aria-hidden="true"></div>
-  </div>
-
-  <div id="tool" hidden>
-    <div class="toolbar">
-      <div>
-        <h2 id="tool-title" tabindex="-1">Your apples</h2>
-        <p id="tool-note" class="small"></p>
-      </div>
-      <p class="actions">
-        <button type="button" id="replay-go" class="button plain">See a real orchard</button>
-        <button type="button" id="replay-clear" class="button plain" hidden>Enter my own counts</button>
-        <button type="button" id="clear" class="button plain">Clear</button>
-      </p>
-    </div>
-    <p id="storage-note" class="small" hidden>Counts will not be saved on this device.</p>
-    <div class="bento check-grid">
-      <fieldset class="tile tray" data-group="open">
-        <legend><span class="dot blue"></span>Untouched apples</legend>
-        <div class="entry">
-          <p class="ask">Tap the seeds in one apple</p>
-          <div class="pad" role="group" aria-label="Seeds in one untouched apple"></div>
-          <div class="more">
-            <label for="open-field">More than 10</label>
-            <input id="open-field" inputmode="numeric" autocomplete="off" size="3">
-            <button type="button" class="add">Add</button>
-          </div>
-          <p class="error" role="alert" hidden>Enter a whole number from 0 to 20.</p>
-        </div>
-        <div class="landed">
-          <ul id="open-counts" class="counts" aria-label="Untouched apples entered"></ul>
-          <p class="tally" id="open-tally"></p>
-        </div>
-      </fieldset>
-
-      <fieldset class="tile tray" data-group="hand">
-        <legend><span class="dot red"></span>Hand-pollinated apples</legend>
-        <div class="entry">
-          <p class="ask">Tap the seeds in one apple</p>
-          <div class="pad" role="group" aria-label="Seeds in one hand-pollinated apple"></div>
-          <div class="more">
-            <label for="hand-field">More than 10</label>
-            <input id="hand-field" inputmode="numeric" autocomplete="off" size="3">
-            <button type="button" class="add">Add</button>
-          </div>
-          <p class="error" role="alert" hidden>Enter a whole number from 0 to 20.</p>
-        </div>
-        <div class="landed">
-          <ul id="hand-counts" class="counts" aria-label="Hand-pollinated apples entered"></ul>
-          <p class="tally" id="hand-tally"></p>
-        </div>
-      </fieldset>
-
-      <section id="verdict" class="answer" aria-live="polite" aria-label="The answer">
-        <div id="verdict-box" class="verdict-box waiting">
-          <div class="pair" id="pair">
-            <figure><div id="apple-open"></div><figcaption><span class="dot blue"></span>Untouched <b id="mean-open">–</b></figcaption></figure>
-            <figure><div id="apple-hand"></div><figcaption><span class="dot red"></span>By hand <b id="mean-hand">–</b></figcaption></figure>
-          </div>
-          <div class="say">
-            <p class="verdict-title" id="verdict-title"></p>
-            <p id="verdict-text"></p>
-            <button type="button" id="reveal" class="button dark-button">Show the answer</button>
-            <label class="check" id="none-left-row" hidden><input type="checkbox" id="none-left"> I have no threaded apples left</label>
-            <div id="replay-controls" class="slider" hidden>
-              <label for="replay-n">Apples cut from each group: <b id="replay-n-out">15</b></label>
-              <input type="range" id="replay-n" min="5" max="15" value="15">
-            </div>
-          </div>
-        </div>
-      </section>
+    <div>
+    <h3>At harvest</h3>
+    <ol class="steps">
+      <li><svg viewBox="0 0 80 80" role="img" aria-label="An apple with a thread on its stalk"><circle cx="40" cy="46" r="24" class="apple"/><path d="M40 22 q4 -10 10 -12" class="stick"/><circle cx="44" cy="15" r="5" class="red"/></svg><div><strong>Pick one apple from each cluster.</strong> Keep the two colours apart.</div></li>
+      <li><svg viewBox="0 0 80 80" role="img" aria-label="An apple with a cut line across the middle"><circle cx="40" cy="44" r="24" class="apple"/><path d="M8 44h64" class="cut"/></svg><div><strong>Cut across the middle.</strong> Not from stalk to base.</div></li>
+      <li><div class="mini" data-apple="6"></div><div><strong>Count the full, dark seeds.</strong> Look in both halves. Skip flat white ones.</div></li>
+    </ol>
     </div>
   </div>
+  <p class="go"><a class="button" href="#insects">Enter my counts</a></p>
 </section>
 
-<section id="how" class="view wrap">
-  <h2>How to do it</h2>
-  <div class="season">
-    <h3>In spring, set up two groups</h3>
-    <ol class="steps">
-      <li>
-        <svg viewBox="0 0 80 80" role="img" aria-label="A tree with threads of two colours"><circle cx="40" cy="30" r="24" class="leaf"/><rect x="36" y="50" width="8" height="24" class="trunk"/><circle cx="28" cy="24" r="5" class="red"/><circle cx="40" cy="38" r="5" class="red"/><circle cx="52" cy="22" r="5" class="blue"/><circle cx="48" cy="40" r="5" class="blue"/></svg>
-        <strong>Tie two colours of thread</strong>
-        <span>20 flower clusters each, across 3 or more trees of one variety.</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 80 80" role="img" aria-label="A brush touching a flower"><g class="petal"><circle cx="30" cy="34" r="9"/><circle cx="44" cy="30" r="9"/><circle cx="48" cy="44" r="9"/><circle cx="36" cy="52" r="9"/><circle cx="24" cy="46" r="9"/></g><circle cx="36" cy="42" r="6" class="pollen"/><path d="M46 38 L70 12" class="stick"/><circle cx="45" cy="39" r="4" class="pollen"/></svg>
-        <strong>Hand-pollinate one colour</strong>
-        <span>Dab on pollen from a <em>different</em> apple variety.</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 80 80" role="img" aria-label="A calendar showing two days later"><rect x="14" y="18" width="52" height="48" rx="6" class="paper"/><rect x="14" y="18" width="52" height="12" rx="6" class="red"/><text x="40" y="56" text-anchor="middle" class="svg-text">+2</text></svg>
-        <strong>Repeat two days later</strong>
-        <span>Flowers in a cluster open on different days.</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 80 80" role="img" aria-label="A note with a date"><rect x="18" y="12" width="44" height="56" rx="4" class="paper"/><path d="M26 28h28M26 40h28M26 52h16" class="rule"/></svg>
-        <strong><label for="spring-date">Note the date</label></strong>
-        <input type="date" id="spring-date">
-      </li>
-    </ol>
+<section id="insects" class="screen narrow" data-group="open">
+  <h2 tabindex="-1">First, the apples left to insects</h2>
+  <p class="lead">Cut one apple, count its seeds, tap the number. Then the next apple.</p>
+  <div class="pad" role="group" aria-label="Seeds in one apple"></div>
+  <div class="more">
+    <label for="open-field">More than 10?</label>
+    <input id="open-field" inputmode="numeric" autocomplete="off" size="3">
+    <button type="button" class="add">Add</button>
   </div>
-  <div class="season">
-    <h3>At harvest, cut and count</h3>
-    <ol class="steps">
-      <li>
-        <svg viewBox="0 0 80 80" role="img" aria-label="An apple with a thread on its stalk"><circle cx="40" cy="46" r="24" class="apple"/><path d="M40 22 q4 -10 10 -12" class="stick"/><circle cx="44" cy="15" r="5" class="red"/></svg>
-        <strong>Pick one apple per cluster</strong>
-        <span>Keep the two colours apart.</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 80 80" role="img" aria-label="An apple with a cut line across the middle"><circle cx="40" cy="44" r="24" class="apple"/><path d="M8 44h64" class="cut"/></svg>
-        <strong>Cut across the middle</strong>
-        <span>Through the seed star, not stalk to base.</span>
-      </li>
-      <li>
-        <div class="mini-apple" id="step-apple" aria-hidden="true"></div>
-        <strong>Count the full, dark seeds</strong>
-        <span>Both halves. Skip flat white ones.</span>
-      </li>
-      <li>
-        <svg viewBox="0 0 80 80" role="img" aria-label="A phone"><rect x="24" y="8" width="32" height="64" rx="6" class="paper"/><circle cx="40" cy="40" r="8" class="blue"/></svg>
-        <strong>Tap each count in</strong>
-        <span>One tap per apple, <a href="#check">in the Check tab</a>.</span>
-      </li>
-    </ol>
-  </div>
-  <p class="small">Why 20 clusters? Some drop their fruit, and 15 apples per group gives a steadier answer than 10.</p>
+  <p class="error" role="alert" hidden>Enter a whole number from 0 to 20.</p>
+  <p class="tally" id="open-tally" aria-live="polite"></p>
+  <ul id="open-counts" class="counts" aria-label="Apples entered. Press one to remove it."></ul>
+  <p class="go"><a class="button" href="#hand">Next: the hand-pollinated apples</a> <button type="button" class="link clear">Start over</button></p>
+  <p class="storage-note quiet" hidden>Counts will not be saved on this device.</p>
 </section>
 
-<section id="why" class="view wrap">
-  <div class="bento why-grid">
-    <div class="tile story">
-      <h2>A tree with too few insect visits still makes apples.</h2>
-      <p class="lead">So nobody sees the shortage. The seeds show it.</p>
-      <p class="small">Figures from ten farming villages in Jumla, Nepal, where apples are a main cash crop and pollinators are declining. <a href="https://doi.org/10.1038/s41586-026-10421-x">Timberlake and others, <i>Nature</i>, 2026</a>.</p>
-      <div id="why-apple" class="why-apple" aria-hidden="true"></div>
+<section id="hand" class="screen narrow" data-group="hand">
+  <h2 tabindex="-1">Now, the apples you pollinated by hand</h2>
+  <p class="lead">Cut one apple, count its seeds, tap the number. Then the next apple.</p>
+  <div class="pad" role="group" aria-label="Seeds in one apple"></div>
+  <div class="more">
+    <label for="hand-field">More than 10?</label>
+    <input id="hand-field" inputmode="numeric" autocomplete="off" size="3">
+    <button type="button" class="add">Add</button>
+  </div>
+  <p class="error" role="alert" hidden>Enter a whole number from 0 to 20.</p>
+  <p class="tally" id="hand-tally" aria-live="polite"></p>
+  <ul id="hand-counts" class="counts" aria-label="Apples entered. Press one to remove it."></ul>
+  <p class="go"><a class="button" href="#answer">Show the answer</a> <a href="#insects">Back</a></p>
+  <p class="storage-note quiet" hidden>Counts will not be saved on this device.</p>
+</section>
+
+<section id="answer" class="screen split">
+  <div>
+    <p id="answer-note" class="quiet"></p>
+    <div aria-live="polite">
+      <h2 tabindex="-1" id="verdict-title"></h2>
+      <p class="lead" id="verdict-text"></p>
     </div>
-    <p class="tile fig sun"><b>44%</b> of farming income there depends on insect pollinators</p>
-    <p class="tile fig sky"><b>1 in 5</b> and more of the vitamin A, folate and vitamin E people eat</p>
-    <p class="tile fig red"><b>3%</b> of people there get enough vitamin A</p>
-    <div class="tile list">
-      <h3>If pollination is short</h3>
-      <ul class="ticks">
+    <div id="helps" hidden>
+      <h3>What helps</h3>
+      <ul>
         <li>Keep hives of native honeybees nearby.</li>
         <li>Leave nesting places for wild bees.</li>
-        <li>Spray less, and never during bloom.</li>
+        <li>Spray less, and never while trees are in bloom.</li>
       </ul>
     </div>
-    <div class="tile list">
-      <h3>What it cannot tell you</h3>
-      <ul class="crosses">
-        <li>That you will get more apples.</li>
-        <li>Which insects are missing, or why.</li>
-        <li>Anything about crops other than apples.</li>
-      </ul>
+    <div id="replay-controls" hidden>
+      <label for="replay-n">If you cut only <b id="replay-n-out">15</b> apples from each group:</label>
+      <input type="range" id="replay-n" min="5" max="15" value="15">
+      <p class="go"><button type="button" id="another" class="button">Another orchard</button> <a href="#evidence">Back</a></p>
     </div>
+    <p class="go" id="own-controls"><a class="button" href="#insects">Change my counts</a></p>
+  </div>
+  <div class="pair">
+    <figure><div id="apple-open"></div><figcaption>Left to insects<b id="mean-open"></b></figcaption></figure>
+    <figure><div id="apple-hand"></div><figcaption>Pollinated by hand<b id="mean-hand"></b></figcaption></figure>
   </div>
 </section>
 
-<section id="evidence" class="view wrap">
-  <div class="ev-head">
-    <h2>We tested it, and kept what failed</h2>
-    <p class="small">Worked out in your browser from 2,812 apples in 25 UK orchards and 30 studies in 13 countries. Pass marks were set before the results were seen.</p>
-  </div>
-  <div class="panel">
-  <div class="proof">
-    <div>
-      <h3>What tells a pollinated apple from an unpollinated one?</h3>
-      <div id="auc-bars" class="bars"><p>Working it out…</p></div>
-      <p class="small">The score is the chance the measure ranks a hand-pollinated apple above an unpollinated one.</p>
-    </div>
-    <div>
-      <h3>How many apples to cut</h3>
-      <div id="detect-bars" class="bars plain"><p>Working it out…</p></div>
-      <p class="small">Share of real shortages caught. False alarms: <span data-fill="false-alarm">few</span>. Using every apple, the check called <span data-fill="whole">most real shortages</span> and raised a false alarm in <span data-fill="whole-false">few</span> orchards with almost no gap.</p>
-    </div>
-  </div>
-  <div id="count-tiles" class="tiles"></div>
-  </div>
+<section id="evidence" class="screen">
+  <h2 tabindex="-1">Does it work?</h2>
+  <p class="lead">We ran the check on real apples from 25 UK orchards, over three years.</p>
+  <dl class="facts">
+    <div><dt data-fill="whole">21 of 25</dt><dd>real shortages were caught</dd></div>
+    <div><dt data-fill="whole-false">0 of 17</dt><dd>false alarms where there was almost no gap</dd></div>
+    <div><dt>Shape failed</dt><dd>So did size and weight. Only the seeds told the truth.</dd></div>
+  </dl>
+  <p class="go"><a class="button" href="#orchard">Try it on a real orchard</a></p>
   <div class="fine">
+    <details id="all-tests">
+      <summary>All the tests, including the ones that failed</summary>
+      <p>Worked out in your browser from 2,812 apples in 25 UK orchards and 30 studies in 13 countries. Pass marks were set before the results were seen.</p>
+      <h3>What tells a pollinated apple from an unpollinated one?</h3>
+      <div id="auc-bars" class="bars"></div>
+      <p>The score is the chance the measure ranks a hand-pollinated apple above an unpollinated one.</p>
+      <h3>How many apples to cut</h3>
+      <div id="detect-bars" class="bars plain"></div>
+      <p>Share of real shortages caught. False alarms: <span data-fill="false-alarm">about 4% at every size</span>.</p>
+      <h3>Other tests</h3>
+      <ul id="count-tiles" class="others"></ul>
+    </details>
     <details>
       <summary>How these were worked out</summary>
       <p>In both datasets, flowers were bagged so no insect could reach them, left open, or pollinated by hand. A real shortage means a gap of 1.5 seeds or more between the two groups. Apples were drawn at random from the 25 orchards and years with such a gap. Only 9 of them have 15 apples in both groups, so the 15-apple figure is weak. The false-alarm rate assumes you enter all apples before reading the answer, and some of its draws reuse apples. The 1.5-seed gap and the 15-apple rule are this project's own choices.</p>
@@ -231,6 +188,8 @@
     <details>
       <summary>Limits</summary>
       <ul>
+        <li>It does not promise more apples. Trees left to insects did not reliably carry fewer apples at harvest.</li>
+        <li>It does not say which insects are missing, or why.</li>
         <li>Most of these orchards are commercial. No smallholder orchard data was found.</li>
         <li>The shape grade is one person's 1-to-4 score on UK apples. Shape may matter more in other fruit.</li>
         <li>Pumpkins, beans, mustard and buckwheat matter more for vitamins than apples. They are next to test.</li>
@@ -246,10 +205,10 @@
 
 </main>
 
-<footer class="wrap foot">
-  <p>Built from scratch for HackTheCure, 27 December 2026 to 2 January 2027, Nutrition and Food Security track. AI tools helped write this code and text. Your counts stay on this device. <a href="https://github.com/mattjunior039/seed-check">Code and tests</a></p>
+<footer>
+  <p>Made for HackTheCure, 27 December 2026 to 2 January 2027. Your counts stay on this device. <a href="https://github.com/mattjunior039/seed-check">Code and tests</a></p>
 </footer>
 
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

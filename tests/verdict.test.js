@@ -47,3 +47,9 @@ test('cleanCounts turns stored values into numbers and drops bad ones', () => {
   assert.equal(verdict(cleanCounts(['7', '8', '7', '8', '7']), [9, 9, 9, 9, 8]).meanOpen, 7.4);
 });
 test('p is never exactly zero', () => { assert.ok(verdict([0, 0, 0, 0, 0, 0], [9, 9, 9, 9, 9, 9]).p > 0); });
+test('the worked example on the page is a real orchard', () => {
+  // The Compare screen shows the first 15 apples per group of orchard B3F, 2017.
+  const o = orchardYears(rows400).find((x) => x.code === 'B3F' && String(x.year) === '2017');
+  const v = verdict(o.open.slice(0, 15), o.hand.slice(0, 15));
+  assert.deepEqual([v.kind, v.meanOpen.toFixed(1), v.meanHand.toFixed(1), v.missingPct], ['short', '3.7', '6.0', 39]);
+});

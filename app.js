@@ -1,41 +1,33 @@
-// Draws the page: seed entry, the verdict, the replay of a real orchard and the evidence tables.
+// Runs the page: one screen at a time, seed entry, the answer, real orchards and the evidence.
 import { parseCsv, makeRng, shuffle, mean } from './stats.js';
 import { evidence, orchardYears, usable, detection, wholeOrchards } from './evidence.js';
 import { verdict, validSeedCount, cleanCounts, MIN_APPLES, ENOUGH_APPLES } from './verdict.js';
 
 const $ = (id) => document.getElementById(id);
+const all = (selector) => document.querySelectorAll(selector);
 const KEY = 'seedcheck.v1';
-const GROUPS = ['open', 'hand'];
-const NAMES = { open: 'untouched', hand: 'hand-pollinated' };
+const GROUPS = ['open', 'hand']; // open: left to insects; hand: pollinated by hand
 
 // ---------- state ----------
-let own = { open: [], hand: [], springDate: '' };
-let replay = null; // { label, open, hand, n } while a real orchard is shown
+const own = { open: [], hand: [] };
+let replay = null; // { code, year, open, hand, n } while a real orchard is shown
 let canSave = true;
-let started = false;  // false: the opening screen; true: the counter
-let revealed = false; // the grower's own answer shows only when asked for, so they enter every apple first
-
-function load() {
-  try {
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { /* unreadable: start empty and overwrite it */ }
-    if (saved && typeof saved === 'object') {
-      for (const g of GROUPS) own[g] = cleanCounts(saved[g]);
-      if (typeof saved.springDate === 'string') own.springDate = saved.springDate;
-    }
-    localStorage.setItem(KEY, JSON.stringify(own)); // also proves that saving works
-  } catch {
-    canSave = false;
-    $('storage-note').hidden = false;
-  }
-}
 
 function save() {
   if (!canSave) return;
-  try { localStorage.setItem(KEY, JSON.stringify(own)); } catch { canSave = false; $('storage-note').hidden = false; }
+  try { localStorage.setItem(KEY, JSON.stringify(own)); } catch {
+    canSave = false;
+    for (const note of all('.storage-note')) note.hidden = false;
+  }
 }
 
-const shown = (g) => (replay ? replay[g].slice(0, replay.n) : own[g]);
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && typeof saved === 'object') for (const g of GROUPS) own[g] = cleanCounts(saved[g]);
+  } catch { /* unreadable: start empty, and save() overwrites it or reports that saving is off */ }
+  save();
+}
 
 // ---------- drawing an apple cut across the middle ----------
 // Five seed chambers with two places each; `seeds` of the ten places are filled.
@@ -63,154 +55,99 @@ function appleSvg(seeds) {
 
 // ---------- seed entry ----------
 function addCount(group, text) {
-  const box = document.querySelector(`[data-group="${group}"]`);
   const n = validSeedCount(text);
-  box.querySelector('.error').hidden = n !== null;
-  if (n === null || replay) return false;
+  document.querySelector(`[data-group="${group}"] .error`).hidden = n !== null;
+  if (n === null) return false;
   own[group].push(n);
-  revealed = false;
   save();
-  render();
-  $(`${group}-counts`).lastElementChild.classList.add('new');
+  renderCounts();
   return true;
+}
+
+function renderCounts() {
+  for (const group of GROUPS) {
+    const xs = own[group];
+    $(`${group}-counts`).replaceChildren(...xs.map((n, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = n;
+      b.setAttribute('aria-label', `Remove the apple with ${n} seeds`);
+      b.addEventListener('click', () => { own[group].splice(i, 1); save(); renderCounts(); });
+      li.append(b);
+      return li;
+    }));
+    const left = ENOUGH_APPLES - xs.length;
+    $(`${group}-tally`).textContent = !xs.length ? `Aim for ${ENOUGH_APPLES} apples.`
+      : `${xs.length} apple${xs.length === 1 ? '' : 's'} so far. ${left > 0 ? `${left} more to go.` : 'That is enough.'} Tap one below to remove it.`;
+  }
 }
 
 function buildEntry() {
   for (const group of GROUPS) {
     const box = document.querySelector(`[data-group="${group}"]`);
-    const pad = box.querySelector('.pad');
     for (let n = 0; n <= 10; n++) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = n;
-      b.setAttribute('aria-label', `Add one ${NAMES[group]} apple with ${n} seeds`);
+      b.setAttribute('aria-label', `${n} seeds`);
       b.addEventListener('click', () => addCount(group, String(n)));
-      pad.append(b);
+      box.querySelector('.pad').append(b);
     }
     const field = box.querySelector('.more input');
     const submit = () => { if (addCount(group, field.value)) field.value = ''; };
     box.querySelector('.add').addEventListener('click', submit);
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
   }
-  $('clear').addEventListener('click', () => {
+  document.querySelector('.clear').addEventListener('click', () => {
     if (!own.open.length && !own.hand.length) return;
     if (!confirm('Remove all the seed counts you entered?')) return;
-    own.open = []; own.hand = []; revealed = false;
-    save(); render();
+    own.open = []; own.hand = [];
+    save(); renderCounts();
   });
-  $('spring-date').value = own.springDate;
-  $('spring-date').addEventListener('change', (e) => { own.springDate = e.target.value; save(); });
-  $('none-left').addEventListener('change', render);
-  $('reveal').addEventListener('click', () => { revealed = true; render(); });
-}
-
-function renderCounts() {
-  for (const group of GROUPS) {
-    const list = $(`${group}-counts`);
-    list.replaceChildren();
-    shown(group).forEach((n, i) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.innerHTML = `${appleSvg(n)}<b>${n}</b>`; // n is a checked number
-      if (replay) {
-        b.disabled = true;
-        b.setAttribute('aria-label', `${n} seeds`);
-      } else {
-        b.setAttribute('aria-label', `Remove ${NAMES[group]} apple with ${n} seeds`);
-        b.addEventListener('click', () => { own[group].splice(i, 1); revealed = false; save(); render(); });
-      }
-      li.append(b);
-      list.append(li);
-    });
-    const xs = shown(group);
-    $(`${group}-tally`).textContent = xs.length
-      ? `${xs.length} apple${xs.length === 1 ? '' : 's'}, ${mean(xs).toFixed(1)} seeds on average`
-      : 'No apples yet';
-    const box = document.querySelector(`[data-group="${group}"]`);
-    for (const el of box.querySelectorAll('.pad button, .more input, .more button')) el.disabled = !!replay;
-  }
-  $('clear').hidden = !!replay || (!own.open.length && !own.hand.length);
 }
 
 // ---------- the answer ----------
-let caughtText = 'most real shortages';
+let caughtText = '21 of 25';
 
-function renderVerdict() {
-  const open = shown('open'), hand = shown('hand');
+function renderAnswer() {
+  const open = replay ? replay.open.slice(0, replay.n) : own.open;
+  const hand = replay ? replay.hand.slice(0, replay.n) : own.hand;
   const v = verdict(open, hand);
-  const smallest = Math.min(open.length, hand.length);
-  const waiting = !replay && !revealed;
-  $('verdict-box').className = `verdict-box ${waiting ? 'waiting' : v.kind}`;
-  $('pair').hidden = waiting;
-  $('reveal').hidden = !waiting;
-  $('reveal').disabled = smallest < MIN_APPLES;
-  if (waiting) {
-    $('verdict-title').textContent = smallest < MIN_APPLES ? 'The answer' : 'Is every apple in?';
-    $('verdict-text').textContent = smallest < MIN_APPLES
-      ? `Enter at least ${MIN_APPLES} apples in each group first. ${ENOUGH_APPLES} is better.`
-      : 'Enter all of them first. Checking after each one makes a false alarm more likely.';
-    $('none-left-row').hidden = true;
-    return;
+  for (const [group, xs, m] of [['open', open, v.meanOpen], ['hand', hand, v.meanHand]]) {
+    $(`apple-${group}`).innerHTML = appleSvg(xs.length ? m : 0);
+    $(`mean-${group}`).textContent = xs.length ? `${m.toFixed(1)} seeds` : 'no apples yet';
   }
-  $('apple-open').innerHTML = appleSvg(open.length ? v.meanOpen : 0);
-  $('apple-hand').innerHTML = appleSvg(hand.length ? v.meanHand : 0);
-  $('mean-open').textContent = open.length ? `${v.meanOpen.toFixed(1)} seeds` : '–';
-  $('mean-hand').textContent = hand.length ? `${v.meanHand.toFixed(1)} seeds` : '–';
-
-  const averages = `Untouched apples average ${v.meanOpen.toFixed(1)} seeds and hand-pollinated ones ${v.meanHand.toFixed(1)}.`;
-  let title, text, askNoneLeft = false;
+  const need = (xs, name) => (xs.length < ENOUGH_APPLES ? `${ENOUGH_APPLES - xs.length} more ${name}` : '');
+  const more = [need(open, 'left to insects'), need(hand, 'pollinated by hand')].filter(Boolean).join(' and ');
+  let title, text;
   if (v.kind === 'short') {
-    title = 'Pollination is short';
-    text = `${averages} About ${v.missingPct}% of seeds are missing. Insects are not doing the whole job on these trees.`;
+    title = 'This orchard is short of insects.';
+    text = `Apples left to insects had ${v.missingPct}% fewer seeds than apples pollinated by hand.`;
   } else if (v.kind === 'none') {
-    title = 'No sign of a shortage';
-    text = `${averages} In real orchards this check caught ${caughtText}, so a small shortage can still be missed.`;
+    title = 'No sign of a shortage.';
+    text = `Apples left to insects did not have clearly fewer seeds. The check can miss a shortage: in real orchards it caught ${caughtText}.`;
+  } else if (Math.min(open.length, hand.length) < MIN_APPLES) {
+    title = 'Not enough apples yet.';
+    text = `Enter at least ${MIN_APPLES} from each group. ${ENOUGH_APPLES} is better.`;
+  } else if (v.meanHand === 0) {
+    title = 'The hand pollination did not work.';
+    text = 'Those apples have no seeds. Next spring, use pollen from a different variety.';
   } else {
-    title = 'Cannot tell yet';
-    if (smallest < MIN_APPLES) {
-      text = `Enter at least ${MIN_APPLES} apples in each group. You have ${open.length} untouched and ${hand.length} hand-pollinated.`;
-    } else if (v.meanHand === 0) {
-      text = 'The hand-pollinated apples have no seeds, so the hand pollination did not work. Next spring, use pollen from a different variety.';
-    } else {
-      askNoneLeft = !replay;
-      const need = (xs, name) => (xs.length < ENOUGH_APPLES ? `${ENOUGH_APPLES - xs.length} more ${name}` : '');
-      const more = [need(open, 'untouched'), need(hand, 'hand-pollinated')].filter(Boolean).join(' and ');
-      const advice = $('none-left').checked && !replay
-        ? `Next spring, thread at least 20 clusters in each group and run the check again.`
-        : `Cut ${more}.`;
-      text = `${averages} With ${smallest} apples in the smaller group, that is too close to call. ${advice}`;
-    }
+    title = 'Too close to call.';
+    text = replay ? 'It would take more apples to be sure.'
+      : `Cut ${more}. If you have none left, tie thread on at least 20 clusters of each next spring.`;
   }
   $('verdict-title').textContent = title;
+  $('verdict-title').className = v.kind;
   $('verdict-text').textContent = text;
-  $('none-left-row').hidden = !askNoneLeft;
-}
-
-function render() {
-  $('hero').hidden = started;
-  $('tool').hidden = !started;
-  $('tool').classList.toggle('replaying', !!replay);
-  renderCounts();
-  renderVerdict();
-  $('tool-title').textContent = replay ? `Orchard ${replay.code}, ${replay.year}` : 'Your apples';
-  $('tool-note').textContent = replay
-    ? `${replay.example ? 'An example with a clear shortage. ' : ''}Real seed counts from University of Reading data.`
-    : 'Tap the number of seeds in each apple. Tap an apple to remove it.';
-  $('replay-go').textContent = replay ? 'Another orchard' : 'See a real orchard';
-  $('replay-clear').hidden = !replay;
+  $('helps').hidden = v.kind !== 'short' || !!replay;
   $('replay-controls').hidden = !replay;
+  $('own-controls').hidden = !!replay;
+  $('answer-note').textContent = replay ? `Real orchard ${replay.code}, ${replay.year}. University of Reading data.` : '';
 }
 
-// Opens the counter and moves keyboard and screen-reader users to its heading.
-function openTool() {
-  started = true;
-  render();
-  window.scrollTo(0, 0);
-  $('tool-title').focus({ preventScroll: true });
-}
-
-// ---------- replay and evidence, from the bundled data ----------
+// ---------- real orchards and evidence, from the bundled data ----------
 async function loadData() {
   const get = async (file) => {
     const res = await fetch(`data/${file}`);
@@ -220,34 +157,17 @@ async function loadData() {
   return Promise.all([get('reading400.csv'), get('reading314.csv')]);
 }
 
-function setUpReplay(ready) {
-  const rng = makeRng(Date.now());
-  let seen = false;
-  const show = async () => {
-    const pool = usable(await ready);
-    // The first orchard shown is one with a clear shortage, and the page says so. The rest are random.
-    const example = seen ? null : pool.find((o) => o.open.length >= 15 && o.hand.length >= 15
-      && verdict(o.open.slice(0, 15), o.hand.slice(0, 15)).kind === 'short');
-    seen = true;
-    const o = example || pool[Math.floor(rng() * pool.length)];
-    const n = Math.min(15, o.open.length, o.hand.length);
-    const order = (xs) => (example ? [...xs] : shuffle([...xs], rng));
-    replay = { code: o.code, year: o.year, example: !!example, open: order(o.open), hand: order(o.hand), n };
-    $('replay-n').max = String(n); $('replay-n').value = String(n);
-    $('replay-n-out').textContent = n;
-    openTool();
-  };
-  $('hero-replay').addEventListener('click', show);
-  $('replay-go').addEventListener('click', show);
-  $('replay-n').addEventListener('input', (e) => {
-    if (!replay) return;
-    replay.n = Number(e.target.value);
-    $('replay-n-out').textContent = replay.n;
-    render();
-  });
-  $('replay-clear').addEventListener('click', () => { replay = null; openTool(); });
-  $('hero-own').addEventListener('click', openTool);
-  document.querySelector('.mark').addEventListener('click', () => { replay = null; started = false; render(); });
+const data = loadData();
+const rng = makeRng(Date.now());
+
+async function pickOrchard() {
+  const pool = usable(orchardYears((await data)[0]));
+  const o = pool[Math.floor(rng() * pool.length)];
+  const n = Math.min(ENOUGH_APPLES, o.open.length, o.hand.length);
+  replay = { code: o.code, year: o.year, open: shuffle([...o.open], rng), hand: shuffle([...o.hand], rng), n };
+  $('replay-n').max = String(n); $('replay-n').value = String(n);
+  $('replay-n-out').textContent = n;
+  renderAnswer();
 }
 
 // Short names for the chart; the full questions are in evidence.js and the README.
@@ -257,8 +177,8 @@ const SHORT = {
   shape_auc: 'Shape grade',
   width_auc: 'Width',
   weight_auc: 'Weight',
-  orchard_years: 'orchards and years where unpollinated apples had fewer seeds',
-  countries: 'studies where untouched apples had fewer seeds than hand-pollinated ones',
+  orchard_years: 'orchards and years where unpollinated apples had fewer seeds.',
+  countries: 'studies where untouched apples had fewer seeds than hand-pollinated ones.',
   quick_check: 'A seed count alone, with no hand-pollinated group. Needed −0.5 or stronger.',
   harvest: 'studies with fewer apples at harvest when flowers were left to insects. Needed 70%.',
   young_fruit: 'studies with fewer young fruit when flowers were left to insects. Needed 70%.',
@@ -282,75 +202,69 @@ function bar(name, value, share, state, sub) {
   return row;
 }
 
-function renderEvidence(rows400, rows314, oys) {
-  const bars = $('auc-bars'), tiles = $('count-tiles');
-  bars.replaceChildren(); tiles.replaceChildren();
+function renderEvidence(rows400, rows314) {
+  const oys = orchardYears(rows400);
   for (const r of evidence(rows400, rows314)) {
     const state = r.passes === null ? '' : r.passes ? 'pass' : 'fail';
-    const word = r.passes === null ? '' : r.passes ? 'Passes' : 'Fails';
+    const word = r.passes === null ? '' : r.passes ? 'passes' : 'fails';
     if (r.id.endsWith('_auc')) {
-      bars.append(bar(SHORT[r.id], `${r.value.toFixed(2)} ${word.toLowerCase()}`, (r.value - 0.5) / 0.5, state));
+      $('auc-bars').append(bar(SHORT[r.id], `${r.value.toFixed(2)} ${word}`, (r.value - 0.5) / 0.5, state));
     } else {
       const value = typeof r.value === 'number' ? r.value.toFixed(2).replace('-', '−') : r.value;
-      const tile = el('div', `tile ${state}`);
-      tile.append(el('b', '', value), el('span', '', SHORT[r.id]));
-      if (word) tile.append(el('em', '', word));
-      tiles.append(tile);
+      const li = el('li');
+      li.append(el('b', '', value), ` ${SHORT[r.id]}${word ? ` It ${word}.` : ''}`);
+      $('count-tiles').append(li);
     }
   }
   const scale = el('div', 'scale');
   scale.append(el('span', '', '0.5 coin flip'), el('span', '', '0.70 pass mark'), el('span', '', '1 perfect'));
-  bars.append(scale);
+  $('auc-bars').append(scale);
 
-  const dbars = $('detect-bars');
-  dbars.replaceChildren();
-  const rates = {};
+  const alarms = [];
   for (const n of [5, 10, 15]) {
-    const d = rates[n] = detection(oys, n, makeRng(1));
+    const d = detection(oys, n, makeRng(1));
+    alarms.push(Math.round(d.falseAlarm * 100));
     const sub = d.orchards < 25 ? `Weak: only ${d.orchards} of 25 orchards have this many apples.` : '';
-    dbars.append(bar(`${n} apples per group`, `${Math.round(d.detect * 100)}%`, d.detect, n === 15 ? 'pass' : '', sub));
+    $('detect-bars').append(bar(`${n} apples per group`, `${Math.round(d.detect * 100)}%`, d.detect, '', sub));
   }
   const w = wholeOrchards(oys);
-  caughtText = `${w.caught} of ${w.real} real shortages`;
-  const fill = (name, text) => { for (const e of document.querySelectorAll(`[data-fill="${name}"]`)) e.textContent = text; };
+  caughtText = `${w.caught} of ${w.real}`;
+  const fill = (name, text) => { document.querySelector(`[data-fill="${name}"]`).textContent = text; };
   fill('whole', caughtText);
   fill('whole-false', `${w.falseAlarms} of ${w.noGap}`);
-  const alarms = [5, 10, 15].map((n) => Math.round(rates[n].falseAlarm * 100));
   fill('false-alarm', `about ${Math.max(...alarms)}% at every size`);
+}
+
+// ---------- one screen at a time, chosen by the address, so the browser's Back button works ----------
+const screens = [...all('.screen')];
+
+async function show(moveFocus) {
+  const id = location.hash.slice(1);
+  if (id === 'orchard') { if (!replay) await pickOrchard(); } else replay = null;
+  const current = screens.find((s) => s.id === (id === 'orchard' ? 'answer' : id)) || screens[0];
+  if (current.id === 'answer') renderAnswer();
+  for (const s of screens) s.hidden = s !== current;
+  for (const link of all('nav a')) {
+    if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  }
+  if (moveFocus) current.querySelector('h1, h2').focus({ preventScroll: true });
+  requestAnimationFrame(() => window.scrollTo(0, 0)); // after the browser's own jump to the anchor
 }
 
 // ---------- start ----------
 load();
 buildEntry();
-$('step-apple').innerHTML = appleSvg(6);
-$('hero-apple').innerHTML = appleSvg(7);
-$('why-apple').innerHTML = appleSvg(10);
-
-// One section at a time, picked by the tabs. Without this script every section shows.
-const views = [...document.querySelectorAll('.view')];
-function showView() {
-  const current = views.find((v) => v.id === location.hash.slice(1)) || views[0];
-  for (const v of views) v.hidden = v !== current;
-  for (const link of document.querySelectorAll('.tabs a')) {
-    if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
-  }
-  requestAnimationFrame(() => window.scrollTo(0, 0)); // after the browser's own jump to the anchor
-}
-window.addEventListener('hashchange', showView);
-showView();
-
-started = own.open.length > 0 || own.hand.length > 0; // someone with saved counts goes straight to them
-render();
-
-const data = loadData();
-setUpReplay(data.then(([rows400]) => orchardYears(rows400)));
-data.then(([rows400, rows314]) => {
-  renderEvidence(rows400, rows314, orchardYears(rows400));
-  renderVerdict();
-}, () => { // only a failed download lands here; a code error still shows in the console
-  const message = 'The orchard data could not be loaded. Seed entry and the answer still work.';
-  $('auc-bars').textContent = message;
-  $('detect-bars').textContent = '';
-  $('replay-go').disabled = true;
-  $('hero-replay').disabled = true;
+renderCounts();
+for (const spot of all('[data-apple]')) spot.innerHTML = appleSvg(Number(spot.dataset.apple));
+$('another').addEventListener('click', pickOrchard);
+$('replay-n').addEventListener('input', (e) => {
+  replay.n = Number(e.target.value);
+  $('replay-n-out').textContent = replay.n;
+  renderAnswer();
 });
+window.addEventListener('hashchange', () => show(true));
+data.then((rows) => renderEvidence(...rows), () => { // only a failed download lands here
+  $('all-tests').querySelector('p').textContent = 'The orchard data could not be loaded. Entering your own counts still works.';
+  document.querySelector('a[href="#orchard"]').hidden = true;
+});
+show(false);
