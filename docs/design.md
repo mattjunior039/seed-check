@@ -64,8 +64,9 @@ What this means for the design:
   apples at harvest than hand-pollinated ones, and the direction was not consistent. Most of
   these orchards are commercial and thinned. No smallholder orchard data was found.
 - With 10 apples per group the check caught a real gap of 1.5 seeds or more 71% of the time,
-  and with 15 apples 86%. The false-alarm rate was 3% with 5 apples and could not be measured
-  for larger groups, because each orchard has only about 16 apples per group.
+  and with 15 apples about 9 times in 10 (86% in the first run, 92% in the repository's seeded
+  run). The false-alarm rate is about 4% at 5, 10 and 15 apples; for 10 and 15 the draws reuse
+  apples, because each orchard has only about 16 per group.
 
 ## How each number was computed
 
