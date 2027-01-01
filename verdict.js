@@ -13,6 +13,14 @@ export function validSeedCount(text) {
   return n <= MAX_SEEDS ? n : null;
 }
 
+// Seed counts read back from storage: anything that is not a valid count is dropped,
+// and text such as "7" becomes the number 7.
+export function cleanCounts(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map((n) => (typeof n === 'number' || typeof n === 'string' ? validSeedCount(String(n)) : null))
+    .filter((n) => n !== null);
+}
+
 // open: seed counts of untouched apples. hand: seed counts of hand-pollinated apples.
 export function verdict(open, hand, rng = makeRng(1)) {
   const smallest = Math.min(open.length, hand.length);

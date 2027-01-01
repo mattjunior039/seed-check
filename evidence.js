@@ -1,6 +1,7 @@
 // The tests behind every claim on the page, computed from the two open Reading datasets.
 // Pass marks were written down before the results were seen (docs/test-rules.txt).
 import { num, mean, auc, rankCorr, permP, shuffle } from './stats.js';
+import { verdict } from './verdict.js';
 
 const BAGGED = 'Excluded', OPEN = 'Open', HAND = 'Supplementary';
 
@@ -47,8 +48,8 @@ function studiesOpenBelowHand(rows314, column) {
 }
 
 export function evidence(rows400, rows314) {
-  const aucRow = (id, question, column, lowerIsBetter) => {
-    const hand = values(rows400, HAND, column), bagged = values(rows400, BAGGED, column);
+  const aucRow = (id, question, column, lowerIsBetter, against = BAGGED) => {
+    const hand = values(rows400, HAND, column), bagged = values(rows400, against, column);
     const value = lowerIsBetter ? auc(bagged, hand) : auc(hand, bagged);
     return { id, question, passMark: 'AUC of 0.70 or more', value, passes: value >= 0.7 };
   };
@@ -72,12 +73,13 @@ export function evidence(rows400, rows314) {
 
   return [
     aucRow('seeds_auc', 'Does seed count tell unpollinated apples from hand-pollinated ones?', 'No_Seeds', false),
+    aucRow('open_auc', 'Does one apple\u2019s seed count tell an untouched apple from a hand-pollinated one?', 'No_Seeds', false, OPEN),
     aucRow('shape_auc', 'Does the shape grade?', 'Shape', true),
     aucRow('width_auc', 'Does width?', 'Max_Width', false),
     aucRow('weight_auc', 'Does weight?', 'Weight_g', false),
     { id: 'orchard_years', question: 'In how many orchards and years do unpollinated apples have fewer seeds?',
       passMark: 'none set', value: `${fewer} of ${compared}`, passes: null },
-    { id: 'countries', question: 'In how many studies, across 11 countries, do untouched apples have fewer seeds than hand-pollinated ones?',
+    { id: 'countries', question: 'In how many studies do untouched apples have fewer seeds than hand-pollinated ones?',
       passMark: 'none set', value: share(seeds), passes: null },
     { id: 'quick_check', question: 'Can an orchard\u2019s own seed count show a shortage, with no hand-pollinated apples to compare?',
       passMark: 'rank correlation of \u22120.5 or stronger', value: quick, passes: quick <= -0.5 },
@@ -114,5 +116,19 @@ export function detection(oys, n, rng, draws = 12, shuffles = 300) {
       if (permP(both.slice(0, n), both.slice(n), shuffles, rng) < 0.05) alarms++;
     }
   }
-  return { detect: detected / trials, falseAlarm: alarms / alarmTrials, trials, withReplacement };
+  const orchards = real.filter((o) => o.open.length >= n && o.hand.length >= n).length;
+  return { detect: detected / trials, falseAlarm: alarms / alarmTrials, trials, orchards, withReplacement };
+}
+
+// The verdict run on every apple of each real orchard and year:
+// how many real gaps (1.5 seeds or more) it calls short, and how many
+// orchards with almost no gap (under half a seed) it wrongly calls short.
+export function wholeOrchards(oys) {
+  const out = { caught: 0, real: 0, falseAlarms: 0, noGap: 0 };
+  for (const o of usable(oys)) {
+    const gap = mean(o.hand) - mean(o.open), short = verdict(o.open, o.hand).kind === 'short';
+    if (gap >= 1.5) { out.real++; if (short) out.caught++; }
+    if (gap < 0.5) { out.noGap++; if (short) out.falseAlarms++; }
+  }
+  return out;
 }

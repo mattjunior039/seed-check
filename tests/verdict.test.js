@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng, mean } from '../stats.js';
 import { orchardYears, usable } from '../evidence.js';
-import { verdict, validSeedCount } from '../verdict.js';
+import { verdict, validSeedCount, cleanCounts } from '../verdict.js';
 import { rows400 } from './load.js';
 
 test('short', () => {
@@ -39,7 +39,11 @@ test('real orchards: error rates', () => {
     if (gap >= 1.5) { big++; if (kind === 'short') bigShort++; }
     if (gap < 0.5) { small++; if (kind === 'short') smallShort++; }
   }
-  assert.equal(big, 25);
-  assert.ok(bigShort >= 18, `caught ${bigShort} of ${big}`);
-  assert.ok(smallShort <= 3, `false alarms ${smallShort} of ${small}`);
+  assert.deepEqual([bigShort, big, smallShort, small], [21, 25, 0, 17]);
 });
+test('cleanCounts turns stored values into numbers and drops bad ones', () => {
+  assert.deepEqual(cleanCounts(['7', 8, '7', 21, -1, 2.5, 'x', null]), [7, 8, 7]);
+  assert.deepEqual(cleanCounts('oops'), []); assert.deepEqual(cleanCounts(undefined), []);
+  assert.equal(verdict(cleanCounts(['7', '8', '7', '8', '7']), [9, 9, 9, 9, 8]).meanOpen, 7.4);
+});
+test('p is never exactly zero', () => { assert.ok(verdict([0, 0, 0, 0, 0, 0], [9, 9, 9, 9, 9, 9]).p > 0); });

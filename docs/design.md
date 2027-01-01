@@ -85,11 +85,12 @@ The pass marks, in the order they were written, are in `test-rules.txt` next to 
   over its `Open` records against its `Supplementary` records. 19 studies report both.
 - **-0.33.** Reading 400, the 60 orchard-years with at least 10 seed-counted apples in both
   `Open` and `Supplementary`. Rank correlation between the open mean and the gap (hand mean
-  minus open mean). Ties were not averaged, so a proper Spearman value may differ slightly.
-- **71%, 86%, 3%.** The same 60 orchard-years. "Real gap" means the full-sample gap is 1.5
+  minus open mean), tied values given the average rank.
+- **Detection and false-alarm rates.** The same 60 orchard-years. "Real gap" means the full-sample gap is 1.5
   seeds or more (25 orchard-years). For each, 12 times: draw n apples per group without
   replacement, pool them ignoring tree, run 300 label shuffles, call it detected if p is below
-  0.05. False alarm: both groups of n drawn from the same orchard-year's hand-pollinated apples.
+  0.05. False alarm: both groups of n drawn from the same orchard-year's hand-pollinated apples,
+  with reuse when it has fewer than 2n. Only 9 of the 25 have 15 apples in both groups.
 - **10 of 17 and 14 of 15.** Reading 314 by `Study_ID`, columns `Final.fruit.set.mean` and
   `Early.fruit.set.mean`. The study counts differ because studies report different measures.
 

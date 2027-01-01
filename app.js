@@ -1,7 +1,7 @@
 // Draws the page: seed entry, the verdict, the replay of a real orchard and the evidence tables.
 import { parseCsv, makeRng, shuffle, mean } from './stats.js';
-import { evidence, orchardYears, usable, detection } from './evidence.js';
-import { verdict, validSeedCount, MIN_APPLES } from './verdict.js';
+import { evidence, orchardYears, usable, detection, wholeOrchards } from './evidence.js';
+import { verdict, validSeedCount, cleanCounts, MIN_APPLES, ENOUGH_APPLES } from './verdict.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'seedcheck.v1';
@@ -15,11 +15,10 @@ let canSave = true;
 
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved) {
-      for (const g of GROUPS) {
-        if (Array.isArray(saved[g])) own[g] = saved[g].filter((n) => validSeedCount(String(n)) !== null);
-      }
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { /* unreadable: start empty and overwrite it */ }
+    if (saved && typeof saved === 'object') {
+      for (const g of GROUPS) own[g] = cleanCounts(saved[g]);
       if (typeof saved.springDate === 'string') own.springDate = saved.springDate;
     }
     localStorage.setItem(KEY, JSON.stringify(own)); // also proves that saving works
@@ -127,7 +126,7 @@ function renderCounts() {
 }
 
 // ---------- the answer ----------
-let detect15Text = 'about 9 times in 10';
+let caughtText = 'most real shortages';
 
 function renderVerdict() {
   const open = shown('open'), hand = shown('hand');
@@ -147,7 +146,7 @@ function renderVerdict() {
     text = `${averages} About ${v.missingPct}% of seeds are missing. Insects are not doing the whole job on these trees.`;
   } else if (v.kind === 'none') {
     title = 'No sign of a shortage';
-    text = `${averages} With this many apples, the check catches a real shortage ${detect15Text}, so a large one is unlikely.`;
+    text = `${averages} In real orchards this check caught ${caughtText}, so a small shortage can still be missed.`;
   } else {
     title = 'Cannot tell yet';
     if (smallest < MIN_APPLES) {
@@ -156,9 +155,11 @@ function renderVerdict() {
       text = 'The hand-pollinated apples have no seeds, so the hand pollination did not work. Next spring, use pollen from a different variety.';
     } else {
       askNoneLeft = !replay;
+      const need = (xs, name) => (xs.length < ENOUGH_APPLES ? `${ENOUGH_APPLES - xs.length} more ${name}` : '');
+      const more = [need(open, 'untouched'), need(hand, 'hand-pollinated')].filter(Boolean).join(' and ');
       const advice = $('none-left').checked && !replay
-        ? `Next spring, thread ${v.moreNeeded} more clusters in each group.`
-        : `Cut ${v.moreNeeded} more from each group.`;
+        ? `Next spring, thread at least 20 clusters in each group and run the check again.`
+        : `Cut ${more}.`;
       text = `${averages} With ${smallest} apples in the smaller group, that is too close to call. ${advice}`;
     }
   }
@@ -201,7 +202,7 @@ function setUpReplay(oys) {
     slider.max = String(n); slider.value = String(n);
     $('replay-n-out').textContent = n;
     render();
-    $('harvest').scrollIntoView();
+    $('verdict').scrollIntoView();
   });
   $('replay-n').addEventListener('input', (e) => {
     if (!replay) return;
@@ -243,7 +244,7 @@ function renderEvidence(rows400, rows314, oys) {
   for (const n of [5, 10, 15]) {
     const d = rates[n] = detection(oys, n, makeRng(1));
     const tr = document.createElement('tr');
-    for (const text of [String(n), `${Math.round(d.detect * 100)}%`, `${Math.round(d.falseAlarm * 100)}%`]) {
+    for (const text of [String(n), `${Math.round(d.detect * 100)}%`, `${d.orchards} of 25`, `${Math.round(d.falseAlarm * 100)}%`]) {
       const td = document.createElement('td');
       td.textContent = text;
       td.className = 'num';
@@ -251,9 +252,12 @@ function renderEvidence(rows400, rows314, oys) {
     }
     dbody.append(tr);
   }
-  detect15Text = timesInTen(rates[15].detect);
-  for (const el of document.querySelectorAll('[data-fill="detect15"]')) el.textContent = detect15Text;
-  for (const el of document.querySelectorAll('[data-fill="detect10"]')) el.textContent = timesInTen(rates[10].detect);
+  const w = wholeOrchards(oys);
+  caughtText = `${w.caught} of ${w.real} real shortages`;
+  const fill = (name, text) => { for (const el of document.querySelectorAll(`[data-fill="${name}"]`)) el.textContent = text; };
+  fill('whole', caughtText);
+  fill('whole-false', `${w.falseAlarms} of ${w.noGap}`);
+  fill('detect10', timesInTen(rates[10].detect));
 }
 
 // ---------- start ----------
@@ -268,9 +272,9 @@ loadData().then(([rows400, rows314]) => {
   setUpReplay(oys);
   renderEvidence(rows400, rows314, oys);
   renderVerdict();
-}).catch(() => {
+}, () => { // only a failed download lands here; a code error still shows in the console
   const message = 'The orchard data could not be loaded. Seed entry and the answer still work.';
   $('evidence-rows').innerHTML = `<tr><td colspan="4">${message}</td></tr>`;
-  $('detection-rows').innerHTML = `<tr><td colspan="3">${message}</td></tr>`;
+  $('detection-rows').innerHTML = `<tr><td colspan="4">${message}</td></tr>`;
   $('replay-go').disabled = true;
 });

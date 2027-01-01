@@ -98,5 +98,5 @@ export function permP(lower, higher, shuffles, rng) {
     for (let i = n; i < all.length; i++) hi += all[i];
     if (hi / (all.length - n) - lo / n >= gap - 1e-12) hits++;
   }
-  return hits / shuffles;
+  return (hits + 1) / (shuffles + 1); // counts the observed arrangement, so p is never 0
 }

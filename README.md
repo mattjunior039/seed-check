@@ -59,11 +59,12 @@ page and in the tests. Each pass mark was written down before the result was see
 | Question | Pass mark | Result | |
 |---|---|---|---|
 | Does seed count tell unpollinated apples from hand-pollinated ones? | AUC 0.70 | 0.92 | passes |
+| Does one apple's seed count tell an untouched apple from a hand-pollinated one? | AUC 0.70 | 0.65 | fails |
 | Does the shape grade? | AUC 0.70 | 0.61 | fails |
 | Does width? | AUC 0.70 | 0.58 | fails |
 | Does weight? | AUC 0.70 | 0.56 | fails |
 | In how many orchards and years do unpollinated apples have fewer seeds? | none set | 58 of 58 | |
-| In how many studies, across 11 countries, do untouched apples have fewer seeds than hand-pollinated ones? | none set | 16 of 19 | |
+| In how many studies do untouched apples have fewer seeds than hand-pollinated ones? | none set | 16 of 19 | |
 | Can an orchard's own seed count show a shortage, with no hand-pollinated apples? | rank correlation -0.5 or stronger | -0.33 | fails |
 | Are there fewer apples at harvest when flowers are left to insects? | true in 70% of studies | 10 of 17 | fails |
 | Are there fewer young fruit? | true in 70% of studies | 14 of 15 | passes |
@@ -73,18 +74,21 @@ What the failures changed:
 - The project began as a fruit-shape check. Shape failed, so the check uses seeds.
 - A shortcut without hand pollination failed, so the comparison group is required.
 - Harvest numbers failed, so the page never promises more apples.
+- One apple alone cannot tell untouched from hand-pollinated (0.65), so the check compares
+  the averages of two groups and asks for 15 apples in each.
 
 How many apples to cut, from drawing apples at random out of real orchards:
 
-| Apples per group | Real shortage caught | False alarm |
-|---|---|---|
-| 5 | 41% | 4% |
-| 10 | 71% | 4% |
-| 15 | 92% | 4% |
+| Apples per group | Real shortage caught | Orchards that could be used | False alarm |
+|---|---|---|---|
+| 5 | 41% | 25 of 25 | 4% |
+| 10 | 71% | 25 of 25 | 4% |
+| 15 | 92% | 9 of 25 | 4% |
 
-A real shortage here is a gap of 1.5 seeds or more. Run on whole orchards, the answer was
-"pollination is short" in 21 of the 25 orchard-years with such a gap, and in none of the 17
-with a gap under half a seed.
+A real shortage here is a gap of 1.5 seeds or more. Only 9 orchard-years have 15 apples in
+both groups, so the 92% is weak. The steadier figure uses every apple (about 16 per group):
+the answer was "pollination is short" in 21 of the 25 orchard-years with a real shortage,
+and in none of the 17 with a gap under half a seed.
 
 Run the tests:
 
@@ -99,6 +103,12 @@ node --test
   and are the next crops to test.
 - The shape grade is one person's 1-to-4 score on UK apples. Shape may matter in other fruit.
 - False-alarm rates for 10 and 15 apples reuse apples, because orchards have about 16 per group.
+- The false-alarm rate assumes all apples are entered before the answer is read. Checking
+  after every apple and stopping at the first alarm raised it to about 11% in a simulation.
+- The pass marks are in `docs/test-rules.txt`. The 1.5-seed gap and the 15-apple rule are
+  this project's own choices and were not fixed beforehand.
+- The bundled data has 30 studies from 13 countries; 19 of them report seeds for both
+  untouched and hand-pollinated apples.
 - The real check takes a season. It has not been tried by growers.
 - English only. A translation needs a native speaker's check.
 - Seeds are counted by eye. The page does not read photos.
@@ -111,7 +121,7 @@ Plain HTML, CSS and JavaScript with no dependencies.
 - `evidence.js`: the tests on the open data.
 - `verdict.js`: the three-answer rule.
 - `app.js`, `index.html`, `style.css`: the page.
-- `tests/`: checks that the code reproduces the numbers above.
+- `tests/`: 24 checks, including that the code reproduces every number in the tables above.
 - `docs/`: the design, the build plan and the pass marks.
 
 Counts stay in the browser on the grower's device. Nothing is sent anywhere.
