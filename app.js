@@ -154,7 +154,8 @@ function renderVerdict() {
   } else {
     title = 'Cannot tell yet';
     if (smallest < MIN_APPLES) {
-      text = `Enter at least ${MIN_APPLES} apples in each group. You have ${open.length} untouched and ${hand.length} hand-pollinated.`;
+      text = replay ? 'Cutting apples from a real orchard…'
+        : `Enter at least ${MIN_APPLES} apples in each group. You have ${open.length} untouched and ${hand.length} hand-pollinated.`;
     } else if (v.meanHand === 0) {
       text = 'The hand-pollinated apples have no seeds, so the hand pollination did not work. Next spring, use pollen from a different variety.';
     } else {
@@ -177,7 +178,7 @@ function render() {
   renderVerdict();
   const banner = $('replay-banner');
   banner.hidden = !replay;
-  if (replay) banner.textContent = `Showing real counts from ${replay.label} (University of Reading data). Your own counts are kept and come back when you leave the replay.`;
+  if (replay) banner.textContent = `Showing real seed counts from ${replay.label} (University of Reading data). Press "Back to my counts" to enter your own.`;
   $('replay-clear').hidden = !replay;
   $('replay-controls').hidden = !replay;
 }
@@ -192,10 +193,13 @@ async function loadData() {
   return Promise.all([get('reading400.csv'), get('reading314.csv')]);
 }
 
+let demo = 0;
+
 function setUpReplay(oys) {
   const pool = usable(oys);
   const rng = makeRng(Date.now());
   $('replay-go').addEventListener('click', () => {
+    clearInterval(demo);
     const o = pool[Math.floor(rng() * pool.length)];
     const n = Math.min(15, o.open.length, o.hand.length);
     replay = {
@@ -210,11 +214,31 @@ function setUpReplay(oys) {
   });
   $('replay-n').addEventListener('input', (e) => {
     if (!replay) return;
+    clearInterval(demo);
     replay.n = Number(e.target.value);
     $('replay-n-out').textContent = replay.n;
     render();
   });
-  $('replay-clear').addEventListener('click', () => { replay = null; render(); });
+  $('replay-clear').addEventListener('click', () => { clearInterval(demo); replay = null; render(); });
+
+  // First visit with nothing entered: play a real orchard with a shortage, apple by apple.
+  if (!own.open.length && !own.hand.length && location.hash.length < 2) {
+    const o = pool.find((x) => x.open.length >= 15 && x.hand.length >= 15
+      && verdict(x.open.slice(0, 15), x.hand.slice(0, 15)).kind === 'short');
+    if (!o) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    replay = { label: `orchard ${o.code}, ${o.year}`, open: o.open.slice(0, 15), hand: o.hand.slice(0, 15), n: still ? 15 : 0 };
+    $('replay-n').max = '15'; $('replay-n').value = '15';
+    render();
+    if (!still) {
+      demo = setInterval(() => {
+        if (!replay || replay.n >= 15) { clearInterval(demo); return; }
+        replay.n++;
+        $('replay-n-out').textContent = replay.n;
+        render();
+      }, 230);
+    }
+  }
 }
 
 // Short names for the chart; the full questions are in evidence.js and the README.
@@ -292,6 +316,19 @@ buildEntry();
 $('step-apple').innerHTML = appleSvg(6);
 $('hero-apple').innerHTML = appleSvg(7, true);
 $('why-apple').innerHTML = appleSvg(10);
+
+// One section at a time, picked by the tabs. Without this script every section shows.
+const views = [...document.querySelectorAll('.view')];
+function showView() {
+  const current = views.find((v) => v.id === location.hash.slice(1)) || views[0];
+  for (const v of views) v.hidden = v !== current;
+  for (const link of document.querySelectorAll('.tabs a')) {
+    if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  }
+  requestAnimationFrame(() => window.scrollTo(0, 0)); // after the browser's own jump to the anchor
+}
+window.addEventListener('hashchange', showView);
+showView();
 
 // The evidence bars grow once, when the section first comes into view.
 const proof = $('evidence');
