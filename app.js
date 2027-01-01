@@ -37,21 +37,27 @@ const shown = (g) => (replay ? replay[g].slice(0, replay.n) : own[g]);
 
 // ---------- drawing an apple cut across the middle ----------
 // Five seed chambers with two places each; `seeds` of the ten places are filled.
-function appleSvg(seeds) {
+// The gradients (g-skin, g-flesh, g-core, g-seed) are defined once in index.html.
+function appleSvg(seeds, pop = false) {
   const filled = Math.max(0, Math.min(10, Math.round(seeds)));
-  let parts = '<circle cx="60" cy="60" r="54" fill="#f6ecc9" stroke="#d3302f" stroke-width="7"/>';
+  let parts = '<circle cx="60" cy="60" r="56" fill="url(#g-skin)"/>'
+    + '<circle cx="60" cy="60" r="49.5" fill="url(#g-flesh)" stroke="#f7e7ad" stroke-width="1"/>'
+    + '<circle cx="60" cy="60" r="39" fill="none" stroke="#dcc67c" stroke-width="1" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8"/>';
   let place = 0;
   for (let i = 0; i < 5; i++) {
-    const angle = -90 + i * 72;
-    parts += `<g transform="rotate(${angle} 60 60)"><ellipse cx="84" cy="60" rx="19" ry="10" fill="#efe0ae" stroke="#cdb877" stroke-width="1.5"/>`;
-    for (const dy of [-4.2, 4.2]) {
-      const on = place++ < filled;
-      parts += `<ellipse cx="85" cy="${60 + dy}" rx="8" ry="3.4" fill="${on ? '#4a2a12' : 'none'}" stroke="${on ? '#2f1a0a' : '#cdb877'}" stroke-width="1" ${on ? '' : 'stroke-dasharray="2 2"'}/>`;
+    parts += `<g transform="rotate(${-90 + i * 72} 60 60)"><path d="M63 60C70 47 93 48 100 60C93 72 70 73 63 60Z" fill="url(#g-core)" stroke="#c4a659" stroke-width="1"/>`;
+    for (const dy of [-4.6, 4.6]) {
+      const on = place < filled;
+      const delay = pop ? ` style="animation-delay:${300 + place * 90}ms"` : '';
+      place++;
+      parts += on
+        ? `<g class="seed${pop ? ' pop' : ''}"${delay} transform="translate(0 ${dy})"><path d="M72 60C78 55.6 91 56 94 60C91 64 78 64.4 72 60Z" fill="url(#g-seed)"/><path d="M77 58.6C81 57.4 86 57.4 89 58.4" fill="none" stroke="#c98a56" stroke-width=".9" stroke-linecap="round" opacity=".7"/></g>`
+        : `<path transform="translate(0 ${dy})" d="M72 60C78 55.6 91 56 94 60C91 64 78 64.4 72 60Z" fill="#e9d48e" fill-opacity=".45" stroke="#b99b4f" stroke-width=".8" stroke-dasharray="2 2"/>`;
     }
     parts += '</g>';
   }
-  parts += '<circle cx="60" cy="60" r="4" fill="#cdb877"/>';
-  return `<svg viewBox="0 0 120 120" aria-hidden="true">${parts}</svg>`;
+  parts += '<circle cx="60" cy="60" r="3.6" fill="#c4a659"/><path d="M24 44a40 40 0 0 1 22-22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/>';
+  return `<svg class="cut-apple" viewBox="0 0 120 120" aria-hidden="true">${parts}</svg>`;
 }
 
 // ---------- seed entry ----------
@@ -236,7 +242,7 @@ function bar(name, value, share, state, sub) {
   const row = el('div', `bar ${state}`);
   const track = el('span', 'track');
   const fill = el('span', 'fill');
-  fill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`;
+  fill.style.setProperty('--w', `${Math.max(0, Math.min(1, share)) * 100}%`);
   track.append(fill);
   row.append(el('span', 'name', name), el('span', 'val', value), track);
   if (sub) row.append(el('span', 'sub', sub));
@@ -284,6 +290,16 @@ function renderEvidence(rows400, rows314, oys) {
 load();
 buildEntry();
 $('step-apple').innerHTML = appleSvg(6);
+$('hero-apple').innerHTML = appleSvg(7, true);
+$('why-apple').innerHTML = appleSvg(10);
+
+// The evidence bars grow once, when the section first comes into view.
+const proof = $('evidence');
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver((entries, io) => {
+    if (entries.some((e) => e.isIntersecting)) { proof.classList.add('in'); io.disconnect(); }
+  }, { threshold: 0.15 }).observe(proof);
+} else proof.classList.add('in');
 render();
 
 loadData().then(([rows400, rows314]) => {

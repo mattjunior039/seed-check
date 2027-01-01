@@ -7,10 +7,18 @@
 <meta name="description" content="Cut apples, count seeds, and find out whether your trees are getting enough pollination. Every claim is tested on open orchard data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="g-skin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#f0564a"/><stop offset=".6" stop-color="#cf2b2d"/><stop offset="1" stop-color="#8f1520"/></radialGradient>
+    <radialGradient id="g-flesh" cx="50%" cy="46%" r="60%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#fbf1c4"/><stop offset="1" stop-color="#ecd88a"/></radialGradient>
+    <radialGradient id="g-core" cx="30%" cy="50%" r="80%"><stop offset="0" stop-color="#f3e3a4"/><stop offset="1" stop-color="#dcc172"/></radialGradient>
+    <linearGradient id="g-seed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4520"/><stop offset=".55" stop-color="#43220d"/><stop offset="1" stop-color="#241006"/></linearGradient>
+  </defs>
+</svg>
 
 <header class="orchard">
   <div class="wrap">
@@ -22,8 +30,13 @@
     </nav>
 
     <div class="intro" id="top">
-      <h1>Cut an apple. Count the seeds.</h1>
+      <h1><span>Cut an apple.</span> <span>Count the seeds.</span></h1>
       <p class="lead">Few seeds means too few insect visits. Compare apples you pollinated by hand with apples you left alone.</p>
+      <div class="hero-apple" aria-hidden="true">
+        <div id="hero-apple"></div>
+        <span class="tag tag-full">a full, dark seed counts</span>
+        <span class="tag tag-empty">an empty place does not</span>
+      </div>
       <p class="actions">
         <button type="button" id="replay-go" class="button">Load a real orchard</button>
         <button type="button" id="replay-clear" class="button ghost" hidden>Back to my own counts</button>
@@ -160,6 +173,7 @@
 </section>
 
 <section id="why" class="band">
+  <div id="why-apple" class="why-apple" aria-hidden="true"></div>
   <div class="wrap">
     <h2>Why it matters</h2>
     <p class="lead">In ten farming villages in Jumla, Nepal, insect pollinators are behind</p>
@@ -176,6 +190,7 @@
   <h2>We tested it, and kept what failed</h2>
   <p class="lead">Worked out in your browser from 2,812 apples in 25 UK orchards and 30 studies in 13 countries. Pass marks were set before the results were seen.</p>
 
+  <div class="panel">
   <div class="proof">
     <div>
       <h3>What tells a pollinated apple from an unpollinated one?</h3>
@@ -190,6 +205,7 @@
   </div>
 
   <div id="count-tiles" class="tiles"></div>
+  </div>
 
   <div class="fine">
     <details>
