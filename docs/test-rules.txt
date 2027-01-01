@@ -1,0 +1,3 @@
+Fixed 31 Dec before looking: feature passes if AUC>=0.70 for Excluded vs Supplementary apples (Reading 400). Report shape, seeds, width, weight; also Open vs Supplementary, and per-orchard/year consistency.
+Fixed before looking: (a) quick check = an orchard's mean open seed count predicts its gap (hand minus open); useful if rank correlation <= -0.5 across orchard-years. (b) verdict rule = open mean below hand mean by one-sided permutation p<0.05; report detection rate and false-alarm rate for 5,10,15,20,30 apples per group by resampling real orchard-years.
+Fixed before looking: fruit set (share of flowers that become apples) counts as a second useful measure if open < hand-pollinated in at least 70% of studies in Reading 314 that report both.
