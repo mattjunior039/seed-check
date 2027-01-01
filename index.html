@@ -7,8 +7,8 @@
 <meta name="description" content="Cut apples, count seeds, and find out whether your trees are getting enough pollination. Every claim is tested on open orchard data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=block">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -33,42 +33,32 @@
 <main>
 
 <section id="check" class="view wrap">
-  <p id="replay-banner" class="banner" hidden></p>
-  <p id="storage-note" class="banner" hidden>Counts will not be saved on this device.</p>
-  <div class="bento check-grid">
-    <div class="tile head">
+  <div id="hero" class="hero">
+    <div>
       <h1><span>Cut an apple.</span> <span>Count the seeds.</span></h1>
       <p class="lead">Find out whether your orchard is short of pollinating insects. All it takes is a knife, some thread and a phone.</p>
       <p class="actions">
-        <button type="button" id="replay-go" class="button">Load a real orchard</button>
-        <button type="button" id="replay-clear" class="button ghost" hidden>Back to my counts</button>
-        <button type="button" id="clear" class="button ghost">Clear</button>
+        <button type="button" id="hero-replay" class="button">See a real orchard</button>
+        <button type="button" id="hero-own" class="button ghost">Enter my own counts</button>
       </p>
-      <div class="hero-apple" aria-hidden="true">
-        <div id="hero-apple"></div>
-        <span class="tag tag-full">a full, dark seed counts</span>
-        <span class="tag tag-empty">an empty place does not</span>
-      </div>
     </div>
+    <div id="hero-apple" class="hero-apple" aria-hidden="true"></div>
+  </div>
 
-    <section id="verdict" class="answer" aria-live="polite" aria-label="The answer">
-      <div id="verdict-box" class="verdict-box unsure">
-        <div class="pair">
-          <figure><div id="apple-open"></div><figcaption><span class="dot blue"></span>Untouched <b id="mean-open">–</b></figcaption></figure>
-          <figure><div id="apple-hand"></div><figcaption><span class="dot red"></span>By hand <b id="mean-hand">–</b></figcaption></figure>
-        </div>
-        <div class="say">
-          <p class="verdict-title" id="verdict-title">Cannot tell yet</p>
-          <p id="verdict-text">Enter at least 5 apples in each group.</p>
-          <label class="check" id="none-left-row" hidden><input type="checkbox" id="none-left"> I have no threaded apples left</label>
-          <div id="replay-controls" class="slider" hidden>
-            <label for="replay-n">Apples cut from each group: <b id="replay-n-out">15</b></label>
-            <input type="range" id="replay-n" min="5" max="15" value="15">
-          </div>
-        </div>
+  <div id="tool" hidden>
+    <div class="toolbar">
+      <div>
+        <h2 id="tool-title" tabindex="-1">Your apples</h2>
+        <p id="tool-note" class="small"></p>
       </div>
-    </section>
-
+      <p class="actions">
+        <button type="button" id="replay-go" class="button plain">See a real orchard</button>
+        <button type="button" id="replay-clear" class="button plain" hidden>Enter my own counts</button>
+        <button type="button" id="clear" class="button plain">Clear</button>
+      </p>
+    </div>
+    <p id="storage-note" class="small" hidden>Counts will not be saved on this device.</p>
+    <div class="bento check-grid">
       <fieldset class="tile tray" data-group="open">
         <legend><span class="dot blue"></span>Untouched apples</legend>
         <div class="entry">
@@ -104,11 +94,27 @@
           <p class="tally" id="hand-tally"></p>
         </div>
       </fieldset>
-    <a class="tile teaser sun" href="#why"><b>44%</b><span>of farm income in Jumla, Nepal depends on insect pollinators. See why it matters.</span></a>
-    <a class="tile teaser dark" href="#evidence"><b>2,812</b><span>real apples tested. Seed count passed, fruit shape failed. See the evidence.</span></a>
-    <a class="tile teaser" href="#how"><b>8 steps</b><span>across spring and harvest, each with a picture. See how to do it.</span></a>
+
+      <section id="verdict" class="answer" aria-live="polite" aria-label="The answer">
+        <div id="verdict-box" class="verdict-box waiting">
+          <div class="pair" id="pair">
+            <figure><div id="apple-open"></div><figcaption><span class="dot blue"></span>Untouched <b id="mean-open">–</b></figcaption></figure>
+            <figure><div id="apple-hand"></div><figcaption><span class="dot red"></span>By hand <b id="mean-hand">–</b></figcaption></figure>
+          </div>
+          <div class="say">
+            <p class="verdict-title" id="verdict-title"></p>
+            <p id="verdict-text"></p>
+            <button type="button" id="reveal" class="button dark-button">Show the answer</button>
+            <label class="check" id="none-left-row" hidden><input type="checkbox" id="none-left"> I have no threaded apples left</label>
+            <div id="replay-controls" class="slider" hidden>
+              <label for="replay-n">Apples cut from each group: <b id="replay-n-out">15</b></label>
+              <input type="range" id="replay-n" min="5" max="15" value="15">
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
-  <p class="hint">Tap an apple to remove it. Enter all your apples before you read the answer: stopping at the first alarm makes false alarms more likely.</p>
 </section>
 
 <section id="how" class="view wrap">
@@ -244,6 +250,6 @@
   <p>Built from scratch for HackTheCure, 27 December 2026 to 2 January 2027, Nutrition and Food Security track. AI tools helped write this code and text. Your counts stay on this device. <a href="https://github.com/mattjunior039/seed-check">Code and tests</a></p>
 </footer>
 
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
